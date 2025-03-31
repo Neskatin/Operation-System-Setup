@@ -1,8 +1,5 @@
 #!/bin/bash
 
-# Set error handling
-set -e
-
 ###############################################################################################################
 # Update the OS
 ###############################################################################################################
@@ -19,37 +16,17 @@ sudo systemctl disable NetworkManager-wait-online.service
 sudo systemctl mask systemd-udev-settle.service
 
 ###############################################################################################################
-# Install Cosmic Desktop Environment
-###############################################################################################################
-sudo dnf -y install @cosmic-desktop-environment
-sudo dnf -y groupremove gnome
-
-###############################################################################################################
 # Deblot Fedora
 ###############################################################################################################
 PACKAGES_TO_REMOVE=(
-    "libreoffice*"
     "nheko"
-    "vlc"
-    "rygel"
     "thunderbird"
-    "gnome-calendar"
-    "okular"
-    "gnome-tour"
-    "gnome-boxes"
-    "gnome-maps"
-    "gnome-contacts"
     "rhythmbox"
     "mediawriter"
-    "totem*"
-    "cheese"
-    "gnome-weather"
-    "gnome-clocks"
 )
 
 sudo dnf -y remove "${PACKAGES_TO_REMOVE[@]}"
 sudo dnf -y autoremove
-
 
 ###############################################################################################################
 # Fedora Essentials
@@ -67,7 +44,9 @@ sudo dnf install akmod-nvidia xorg-x11-drv-nvidia-cuda libva-nvidia-driver
 # Enable additional multimedia support
 sudo dnf swap ffmpeg-free ffmpeg --allowerasing
 sudo dnf update @multimedia --setopt="install_weak_deps=False" --exclude=PackageKit-gstreamer-plugin
-sudo dnf update @sound-and-video
+
+# Enable Flathub
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
 # wget
 sudo dnf install wget
@@ -79,14 +58,13 @@ sudo dnf install curl
 # Browser
 ###############################################################################################################
 # Google Chrome
+sudo dnf install fedora-workstation-repositories
+sudo dnf config-manager setopt google-chrome.enabled=1
 sudo dnf install google-chrome-stable
 
 ###############################################################################################################
 # Install Essentials apps
 ###############################################################################################################
-# WireGuard VPN
-sudo dnf install wireguard-tools
-
 # ProtonPass
 wget https://proton.me/download/PassDesktop/linux/x64/ProtonPass.rpm
 sudo dnf install ./ProtonPass.rpm
@@ -104,19 +82,19 @@ firefox https://proton.me/media/kit
 sudo mv /home/$USER/Downloads/proton-mail.svg /usr/share/icons/hicolor/scalable/apps/proton-mail.svg
 
 # Proton VPN
-wget "https://repo.protonvpn.com/fedora-$(cat /etc/fedora-release | cut -d' ' -f 3)-stable/protonvpn-stable-release/protonvpn-stable-release-1.0.2-1.noarch.rpm"
-sudo dnf install ./protonvpn-stable-release-1.0.2-1.noarch.rpm && sudo dnf check-update --refresh
+wget "https://repo.protonvpn.com/fedora-$(cat /etc/fedora-release | cut -d' ' -f 3)-stable/protonvpn-stable-release/protonvpn-stable-release-1.0.3-1.noarch.rpm"
+sudo dnf install ./protonvpn-stable-release-*.noarch.rpm && sudo dnf check-update --refresh
 sudo dnf install proton-vpn-gnome-desktop
-sudo rm ./protonvpn-stable-release-1.0.2-1.noarch.rpm
+sudo rm ./protonvpn-stable-release-*.noarch.rpm
 
 # Warp
-wget https://app.warp.dev/get_warp?package=rpm
+firefox https://app.warp.dev/get_warp?package=rpm
 sudo dnf install ./warp-terminal-*.rpm
 sudo rm warp-terminal-*.rpm
 
 # Capacities
 echo "Install the as app"
-chrome https://app.capacities.io
+firefox https://app.capacities.io
 
 # Flatseal
 sudo dnf install flatseal
@@ -189,6 +167,7 @@ flatpak install flathub io.podman_desktop.PodmanDesktop
 podman run hello-world
 
 # JetBrains Toolbox
+sudo dnf install fuse fuse-libs
 firefox https://www.jetbrains.com/toolbox-app/download/download-thanks.html?platform=linux
 cd Downloads/
 sudo tar -xvzf ~/Downloads/jetbrains-toolbox-*.tar.gz -C /opt
