@@ -6,111 +6,47 @@
 sudo dnf -y update
 sudo dnf -y upgrade
 
-# Enable faster DNF downloads
-echo 'max_parallel_downloads=10' | sudo tee -a /etc/dnf/dnf.conf
-echo 'fastestmirror=true' | sudo tee -a /etc/dnf/dnf.conf
-echo 'deltarpm=true' | sudo tee -a /etc/dnf/dnf.conf
-
-# Disable unnecessary services
-sudo systemctl disable NetworkManager-wait-online.service
-sudo systemctl mask systemd-udev-settle.service
-
-###############################################################################################################
-# Deblot Fedora
-###############################################################################################################
-PACKAGES_TO_REMOVE=(
-    "nheko"
-    "thunderbird"
-    "rhythmbox"
-    "mediawriter"
-)
-
-sudo dnf -y remove "${PACKAGES_TO_REMOVE[@]}"
-sudo dnf -y autoremove
-
-###############################################################################################################
-# Fedora Essentials
-###############################################################################################################
-# Install Microsoft Repo
-sudo rpm --import https://packages.microsoft.com/keys/microsoft.asc
-
-# Install RPM Repos
-sudo dnf install https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm
-sudo dnf update @core
-
-# Install Nvidia Drivers
-sudo dnf install akmod-nvidia xorg-x11-drv-nvidia-cuda libva-nvidia-driver
-
-# Enable additional multimedia support
-sudo dnf swap ffmpeg-free ffmpeg --allowerasing
-sudo dnf update @multimedia --setopt="install_weak_deps=False" --exclude=PackageKit-gstreamer-plugin
-
-# Enable Flathub
-flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-
-# wget
-sudo dnf install wget
-
-# curl
-sudo dnf install curl
-
 ###############################################################################################################
 # Browser
 ###############################################################################################################
 # Google Chrome
-sudo dnf install fedora-workstation-repositories
-sudo dnf config-manager setopt google-chrome.enabled=1
 sudo dnf install google-chrome-stable
 
 ###############################################################################################################
 # Install Essentials apps
 ###############################################################################################################
 # ProtonPass
-wget https://proton.me/download/PassDesktop/linux/x64/ProtonPass.rpm
-sudo dnf install ./ProtonPass.rpm
-sudo rm ProtonPass.rpm
-
-firefox https://proton.me/media/kit
-sudo mv /home/$USER/Downloads/proton-pass.svg /usr/share/icons/hicolor/scalable/apps/proton-pass.svg
+firefox https://proton.me/pass/download/linux
+sudo dnf install ./proton-pass-*.rpm
+sudo rm ./proton-pass-*.rpm
 
 # Proton Mail
-wget https://proton.me/download/mail/linux/1.8.0/ProtonMail-desktop-beta.rpm
-sudo dnf install ./ProtonMail-desktop-beta.rpm
-sudo rm ProtonMail-desktop-beta.rpm
-
-firefox https://proton.me/media/kit
-sudo mv /home/$USER/Downloads/proton-mail.svg /usr/share/icons/hicolor/scalable/apps/proton-mail.svg
+firefox https://proton.me/mail/download
+sudo dnf install ./ProtonMail-desktop-*.rpm
+sudo rm ./ProtonMail-desktop-*.rpm
 
 # Proton VPN
 wget "https://repo.protonvpn.com/fedora-$(cat /etc/fedora-release | cut -d' ' -f 3)-stable/protonvpn-stable-release/protonvpn-stable-release-1.0.3-1.noarch.rpm"
-sudo dnf install ./protonvpn-stable-release-*.noarch.rpm && sudo dnf check-update --refresh
-sudo dnf install proton-vpn-gnome-desktop
+sudo dnf install ./protonvpn-stable-release-*.noarch.rpm
 sudo rm ./protonvpn-stable-release-*.noarch.rpm
 
-# Warp
-firefox https://app.warp.dev/get_warp?package=rpm
-sudo dnf install ./warp-terminal-*.rpm
-sudo rm warp-terminal-*.rpm
+# Proton Authenticator
+firefox https://proton.me/authenticator/download
+sudo dnf install ./ProtonAuthenticator-*.rpm
+sudo rm ./ProtonAuthenticator-*.rpm
 
 # Capacities
-echo "Install the as app"
-firefox https://app.capacities.io
-
-# Flatseal
-sudo dnf install flatseal
-
-# Bottles
-flatpak install flathub com.usebottles.bottles
+firefox https://capacities.io/download-app
+flatpak install flathub it.mijorus.gearlever
+// Install it with Gear Lever
 
 ###############################################################################################################
 # Office Tools
 ###############################################################################################################
 # TickTick
 firefox https://ticktick.com/download
-cd Downloads/
 sudo dnf install ./ticktick-*.rpm
 sudo rm ./ticktick-*.rpm
-cd ..
 
 # Outlook (PWA)
 echo "Install the PWA"
@@ -121,21 +57,34 @@ echo "Install the PWA"
 chrome https://teams.microsoft.com
 
 ###############################################################################################################
-# Node
+# DevTools
 ###############################################################################################################
-# Install Node
-sudo dnf install nodejs
-mkdir -p ~/.npm-global/lib
-npm config set prefix '~/.npm-global'
-export PATH=~/.npm-global/bin:$PATH
-source ~/.profile
+# GitKraken
+wget https://release.gitkraken.com/linux/gitkraken-amd64.rpm
+sudo dnf install ./gitkraken-amd64.rpm
+sudo rm ./gitkraken-amd64.rpm
 
-# NPM Packages
-sudo dnf install pnpm
+# Podman Desktop
+flatpak install flathub io.podman_desktop.PodmanDesktop
 
-# Azure Artifact Feed authentication
-echo "Setup Global .npmrc file: https://learn.microsoft.com/en-us/azure/devops/artifacts/npm/npmrc?view=azure-devops&tabs=other%2Cclassic"
-read -p "Press enter to continue"
+# JetBrains Toolbox
+firefox https://www.jetbrains.com/toolbox-app/download/download-thanks.html?platform=linux
+sudo tar -xvzf ~/Downloads/jetbrains-toolbox-*.tar.gz -C /opt
+sudo rm ~/Downloads/jetbrains-toolbox-*.tar.gz
+cd /opt
+sudo mv jetbrains-toolbox-* jetbrains
+/opt/jetbrains/bin/jetbrains-toolbox
+
+# VS Code
+firefox https://code.visualstudio.com/download
+sudo dnf install ./code-*.rpm
+sudo rm ./code-*.rpm
+
+# Azure Storage Explorer
+flatpak install flathub com.microsoft.AzureStorageExplorer
+
+# Postman
+flatpak install flathub com.getpostman.Postman
 
 ###############################################################################################################
 # DotNet
@@ -150,57 +99,78 @@ dotnet tool install --global dotnet-ef
 # Install Azure Artifact Credential Provider
 wget -qO- https://aka.ms/install-artifacts-credprovider.sh | bash
 
-###############################################################################################################
-# DevTools
-###############################################################################################################
-# Git
-sudo dnf install git
-
-# GitKraken
-wget https://release.gitkraken.com/linux/gitkraken-amd64.rpm
-sudo dnf install ./gitkraken-amd64.rpm
-sudo rm gitkraken-amd64.rpm
-
-# Podman
-sudo dnf -y install podman
-flatpak install flathub io.podman_desktop.PodmanDesktop
-podman run hello-world
-
-# JetBrains Toolbox
-sudo dnf install fuse fuse-libs
-firefox https://www.jetbrains.com/toolbox-app/download/download-thanks.html?platform=linux
-cd Downloads/
-sudo tar -xvzf ~/Downloads/jetbrains-toolbox-*.tar.gz -C /opt
-sudo rm ~/Downloads/jetbrains-toolbox-*.tar.gz
-cd /opt
-sudo mv jetbrains-toolbox-* jetbrains
-/opt/jetbrains/jetbrains-toolbox
-
-# VS Code
-echo -e "[code]\nname=Visual Studio Code\nbaseurl=https://packages.microsoft.com/yumrepos/vscode\nenabled=1\ngpgcheck=1\ngpgkey=https://packages.microsoft.com/keys/microsoft.asc" | sudo tee /etc/yum.repos.d/vscode.repo > /dev/null
-sudo dnf check-update
-sudo dnf install code
-
-# Azure Storage Explorer
-flatpak install flathub com.microsoft.AzureStorageExplorer
-
-# Postman
-flatpak install flathub com.getpostman.Postman
-
-# Azure VPN Client
-
-# Azure CLI
-sudo dnf -y install azure-cli
+# Trust Dev Certificate
+sudo dnf install nss-tools
+dotnet dev-certs https --clean
+dotnet dev-certs https --trust
 
 ###############################################################################################################
-# Design Tools
+# Node
 ###############################################################################################################
+# Install Node
+sudo dnf install nodejs
+
+# NPM Packages
+sudo dnf install pnpm
+
+# Azure Artifact Feed authentication
+echo "Setup Global .npmrc file: https://learn.microsoft.com/en-us/azure/devops/artifacts/npm/npmrc?view=azure-devops&tabs=other%2Cclassic"
+read -p "Press enter to continue"
+
+NPMRC="$HOME/.npmrc"
+
+# Check if ~/.npmrc exists
+if [ ! -f "$NPMRC" ]; then
+    echo "Creating $NPMRC with README instructions..."
+
+cat <<'EOF' > "$NPMRC"
+#######################################################################
+# Azure DevOps npm feed configuration
+#
+# HOW TO SETUP / REFRESH CREDENTIALS
+# ----------------------------------
+# 1. Find your feed URL:
+#   - In Azure DevOps → Artifacts → Your Feed → Connect to feed → npm.
+#   - Example:
+#     https://pkgs.dev.azure.com/YOUR_ORG/_packaging/YOUR_FEED/npm/registry/
+#
+# 2. Create a Personal Access Token (PAT):
+#   - Go to User Settings → Personal access tokens.
+#   - Create a token with "Packaging (Read & write)" scope.
+#   - Copy the PAT (you'll only see it once!).
+#
+# 3. Base64 encode your PAT:
+#   Run in terminal:
+#       echo -n "YOUR_PAT" | base64
+#
+#   Example output:
+#       YjEyM2Y0cDU2YWJjZGVmZw==
+#
+# 4. Add the registry + auth entries below, replacing:
+#   - YOUR_ORG → your Azure DevOps organization
+#   - YOUR_FEED → your feed name
+#   - BASE64_ENCODED_PAT → result of step 3
+#
+#######################################################################
+#
+# registry=https://pkgs.dev.azure.com/YOUR_ORG/_packaging/YOUR_FEED/npm/registry/
+#
+# //pkgs.dev.azure.com/YOUR_ORG/_packaging/YOUR_FEED/npm/registry/:username=AzureDevOps
+# //pkgs.dev.azure.com/YOUR_ORG/_packaging/YOUR_FEED/npm/registry/:_password=BASE64_ENCODED_PAT
+# //pkgs.dev.azure.com/YOUR_ORG/_packaging/YOUR_FEED/npm/registry/:email=not-used
+#
+# always-auth=true
+#######################################################################
+EOF
+else
+    echo "$NPMRC already exists. Opening it in VS Code..."
+fi
+
+# Open in VS Code
+code "$NPMRC"
 
 ###############################################################################################################
 # Games
 ###############################################################################################################
-# Heroic Games Launcher
-flatpak install flathub com.heroicgameslauncher.hgl
-
 # Steam
-flatpak install flathub com.valvesoftware.Steam
+sudo dnf install steam
