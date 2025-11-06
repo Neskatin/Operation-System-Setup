@@ -6,6 +6,9 @@
 sudo dnf -y update
 sudo dnf -y upgrade
 
+# Install NVIDIA Drivers
+sudo dnf install akmod-nvidia xorg-x11-drv-nvidia-cuda
+
 ###############################################################################################################
 # Browser
 ###############################################################################################################
@@ -174,3 +177,13 @@ code "$NPMRC"
 ###############################################################################################################
 # Steam
 sudo dnf install steam
+
+###############################################################################################################
+# Additional tips
+###############################################################################################################
+# Custom Certificates
+# sudo cp your-cert.crt /etc/pki/ca-trust/source/anchors/
+# sudo update-ca-trust
+
+# Rider
+# To install dependend Framework version you have to rigth click on the project and load it from there
