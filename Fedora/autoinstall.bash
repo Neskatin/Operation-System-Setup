@@ -107,6 +107,10 @@ sudo dnf install nss-tools
 dotnet dev-certs https --clean
 dotnet dev-certs https --trust
 
+# Configure Testcontainers for Podman
+printf '\nexport DOCKER_HOST=unix://${XDG_RUNTIME_DIR}/podman/podman.sock\nexport TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=unix://${XDG_RUNTIME_DIR}/podman/podman.sock\n' >> ~/.bashrc
+source ~/.bashrc
+
 ###############################################################################################################
 # Node
 ###############################################################################################################
