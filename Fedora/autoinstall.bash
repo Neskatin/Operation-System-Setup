@@ -94,7 +94,7 @@ flatpak install flathub com.getpostman.Postman
 ###############################################################################################################
 # .NET SDK
 sudo dnf install dotnet-sdk-8.0
-sudo dnf install dotnet-sdk-9.0
+sudo dnf install dotnet-sdk-10.0
 
 # .NET Tool
 dotnet tool install --global dotnet-ef
@@ -108,7 +108,48 @@ dotnet dev-certs https --clean
 dotnet dev-certs https --trust
 
 # Configure Testcontainers for Podman
-printf '\nexport DOCKER_HOST=unix://${XDG_RUNTIME_DIR}/podman/podman.sock\nexport TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=unix://${XDG_RUNTIME_DIR}/podman/podman.sock\n' >> ~/.bashrc
+cat << 'EOF' >> ~/.bashrc
+
+# Configure Testcontainers for Podman
+export DOCKER_HOST=unix://${XDG_RUNTIME_DIR}/podman/podman.sock
+export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=unix://${XDG_RUNTIME_DIR}/podman/podman.sock
+export TESTCONTAINERS_RYUK_DISABLED=true
+
+# Podman cleanup function for testcontainers
+testcontainers_cleanup() {
+  local label_key="org.testcontainers"
+  local label_value="true"
+
+  # Define color helpers
+  local RED="\e[31m"
+  local GREEN="\e[32m"
+  local YELLOW="\e[33m"
+  local BLUE="\e[34m"
+  local RESET="\e[0m"
+
+  echo -e "${BLUE}Searching for containers with label ${label_key}=${label_value} ...${RESET}"
+
+  local containers
+  containers=$(podman ps -a --filter "label=${label_key}=${label_value}" -q)
+
+  if [[ -z "${containers}" ]]; then
+    echo -e "${YELLOW}No containers found with label ${label_key}=${label_value}.${RESET}"
+    return 0
+  fi
+
+  echo -e "${GREEN}Found containers:${RESET}"
+  echo "${containers}"
+
+  echo -e "${YELLOW}Stopping containers...${RESET}"
+  podman stop ${containers} || true
+
+  echo -e "${YELLOW}Removing containers...${RESET}"
+  podman rm ${containers}
+
+  echo -e "${GREEN}Done.${RESET}"
+}
+EOF
+
 source ~/.bashrc
 
 ###############################################################################################################
