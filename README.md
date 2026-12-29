@@ -37,8 +37,8 @@ The scripts install common browsers, productivity apps, development tools, langu
 | Development tools | Git                                 | Yes   | Yes     | Yes          |
 | Development tools | ripgrep                             | Yes   | Yes     | Yes          |
 | Development tools | GitKraken                           | Yes   | Yes     | Yes          |
-| Development tools | Docker Desktop                      | Yes   | Yes     |              |
-| Development tools | Podman Desktop                      |       |         | Yes          |
+| Development tools | Docker Desktop                      | Yes   | Yes     | Yes          |
+| Development tools | Docker Engine                       |       |         | Yes          |
 | Development tools | JetBrains Toolbox                   | Yes   | Yes     | Yes          |
 | Development tools | Visual Studio Code                  | Yes   | Yes     |              |
 | Development tools | Zed                                 |       |         | Yes          |
@@ -67,11 +67,10 @@ The scripts install common browsers, productivity apps, development tools, langu
 | Platform setup    | RPM Fusion repositories             |       |         | Yes          |
 | Platform setup    | NVIDIA drivers                      |       |         | Yes          |
 | Platform setup    | Flathub                             |       |         | Yes          |
-| Platform setup    | Testcontainers with Podman          |       |         | Yes          |
 | Platform setup    | GNOME Boxes and Tweaks              |       |         | Yes          |
 | Platform setup    | File templates                      |       |         | Yes          |
 
-`Yes` means the script installs or configures it automatically. `Manual` means the script prints follow-up guidance for installing it yourself. `PWA` means it is installed manually as a browser app.
+`Yes` means the script installs or configures it automatically. `Manual` means you install it yourself; see [Post-Install Notes](#post-install-notes). `PWA` means it is installed manually as a browser app.
 
 ## Quick Start
 
@@ -119,6 +118,8 @@ DOTNET_SDK_VERSIONS="8.0 10.0" PNPM_VERSION="latest" ./src/linux/fedora.install.
 
 Windows uses script-level defaults for app roots, project folders, .NET SDK packages, and Node packages in `src/windows/windows.install.ps1`.
 
+The Windows defaults expect a `D:` drive (`D:\Apps`, `D:\Games`, and `D:\Projects`). If you do not have one, edit the variables at the top of the script and the PNPM global directory (`D:\Cache\PNPM`) in the Node section before running it.
+
 ## Design Principles
 
 - Idempotent: scripts check for existing tools before installing them.
@@ -131,6 +132,11 @@ Windows uses script-level defaults for app roots, project folders, .NET SDK pack
 Some setup still requires manual action after the script finishes:
 
 - Azure DevOps npm feed: update `~/.npmrc` with your organization, feed name, and PAT.
+- JetBrains IDEs: install Rider, WebStorm, and DataGrip from JetBrains Toolbox.
+- Quest PDF Companion: download it from <https://www.questpdf.com/companion/download.html>.
+- Capacities on Windows and Fedora: download it from <https://capacities.io/download-app/>. On Fedora, open the AppImage with Gear Lever.
+- Proton apps on Fedora: download them from <https://proton.me/download>.
+- GNOME AppIndicator extension on Fedora: install "AppIndicator and KStatusNotifierItem Support" through Extension Manager.
 - Outlook PWA on Fedora: open `https://outlook.office.com` in Chrome and install it as a PWA.
 - Custom CA certificates on Fedora: copy certificates to `/etc/pki/ca-trust/source/anchors/` and run `sudo update-ca-trust`.
 - Fedora NVIDIA drivers and GNOME extensions may require a reboot.
@@ -140,7 +146,10 @@ Some setup still requires manual action after the script finishes:
 
 ```text
 .
+|-- AGENTS.md
 |-- CHANGELOG.md
+|-- CONTRIBUTING.md
+|-- LICENSE
 |-- README.md
 `-- src
     |-- linux
