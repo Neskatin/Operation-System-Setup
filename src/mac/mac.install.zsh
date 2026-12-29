@@ -261,7 +261,8 @@ else
 fi
 
 # Install Node.js LTS as the default version
-DEFAULT_NODE_VERSION=$(nvm version default)
+# nvm prints "N/A" and exits non-zero when no default is installed, which must not stop the script
+DEFAULT_NODE_VERSION=$(nvm version default) || true
 if [ "$DEFAULT_NODE_VERSION" != "N/A" ]; then
   echo "✔ Node.js default version already configured ($DEFAULT_NODE_VERSION)"
 else
@@ -274,6 +275,10 @@ run nvm use default
 
 # Enable PNPM through Corepack so it follows the nvm-managed Node.js version
 echo "Installing PNPM..."
+if ! command_exists corepack; then
+  # Node.js 25 and newer no longer bundle Corepack
+  run npm install -g corepack
+fi
 run corepack enable
 run corepack prepare "pnpm@${PNPM_VERSION}" --activate
 

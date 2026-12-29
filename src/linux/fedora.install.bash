@@ -136,11 +136,14 @@ else
     "https://download1.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-${fedora_version}.noarch.rpm"
 fi
 
-if [ -f /etc/yum.repos.d/google-chrome.repo ]; then
+install_dnf "jq" "jq"
+if dnf repo list --enabled --json google-chrome | jq -e 'length > 0' >/dev/null; then
   echo "✔ Google Chrome repository already enabled"
 else
   echo "Enabling Google Chrome repository..."
-  install_dnf "fedora-workstation-repositories" "Fedora Workstation repositories"
+  if [ ! -f /etc/yum.repos.d/google-chrome.repo ]; then
+    install_dnf "fedora-workstation-repositories" "Fedora Workstation repositories"
+  fi
   run sudo dnf config-manager setopt google-chrome.enabled=1
 fi
 
@@ -193,11 +196,18 @@ install_dnf_many docker-ce docker-ce-cli containerd.io docker-buildx-plugin dock
 run sudo systemctl enable --now docker
 run sudo dnf install -y https://desktop.docker.com/linux/main/amd64/docker-desktop-x86_64.rpm
 
+jetbrains_toolbox_dir="/opt/jetbrains-toolbox"
 jetbrains_toolbox_bin="/usr/local/bin/jetbrains-toolbox"
 jetbrains_user_toolbox_bin="$HOME/.local/share/JetBrains/Toolbox/bin/jetbrains-toolbox"
 
 if [ -x "$jetbrains_toolbox_bin" ] || [ -x "$jetbrains_user_toolbox_bin" ]; then
   echo "✔ JetBrains Toolbox already installed"
+elif [ -x "$jetbrains_toolbox_dir/bin/jetbrains-toolbox" ]; then
+  echo "Linking existing JetBrains Toolbox..."
+  run sudo ln -sf "$jetbrains_toolbox_dir/bin/jetbrains-toolbox" "$jetbrains_toolbox_bin"
+elif [ -e "$jetbrains_toolbox_dir" ] || [ -L "$jetbrains_toolbox_dir" ]; then
+  # The contents may be user-managed, so never replace them automatically
+  fail "$jetbrains_toolbox_dir exists without bin/jetbrains-toolbox. Move or remove it, then rerun the script."
 else
   echo "Installing JetBrains Toolbox..."
   install_dnf_many curl jq tar
@@ -224,9 +234,8 @@ else
     fail "Could not find extracted Toolbox folder."
   fi
 
-  run sudo rm -rf /opt/jetbrains-toolbox
-  run sudo mv "$jetbrains_extracted_dir" /opt/jetbrains-toolbox
-  run sudo ln -sf /opt/jetbrains-toolbox/bin/jetbrains-toolbox "$jetbrains_toolbox_bin"
+  run sudo mv "$jetbrains_extracted_dir" "$jetbrains_toolbox_dir"
+  run sudo ln -sf "$jetbrains_toolbox_dir/bin/jetbrains-toolbox" "$jetbrains_toolbox_bin"
 
   rm -rf "$jetbrains_tmp_dir"
   trap - EXIT
@@ -339,7 +348,8 @@ else
 fi
 
 # Install Node.js LTS as the default version
-DEFAULT_NODE_VERSION=$(nvm version default)
+# nvm prints "N/A" and exits non-zero when no default is installed, which must not stop the script
+DEFAULT_NODE_VERSION=$(nvm version default) || true
 if [ "$DEFAULT_NODE_VERSION" != "N/A" ]; then
   echo "✔ Node.js default version already configured ($DEFAULT_NODE_VERSION)"
 else
@@ -352,6 +362,10 @@ run nvm use default
 
 # Enable PNPM through Corepack so it follows the nvm-managed Node.js version
 echo "Installing PNPM..."
+if ! command_exists corepack; then
+  # Node.js 25 and newer no longer bundle Corepack
+  run npm install -g corepack
+fi
 run corepack enable
 run corepack prepare "pnpm@${PNPM_VERSION}" --activate
 
